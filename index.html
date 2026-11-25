@@ -74,7 +74,6 @@
       if (!text) return;
       q.value = "";
 
-      // 用户输入原样显示（不渲染 Markdown）
       log.innerHTML += `<div class="user">你：${text}</div>`;
       log.scrollTop = log.scrollHeight;
 
@@ -84,12 +83,21 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: text })
         });
+
         const data = await res.json();
 
-        const html = marked.parse(data.answer || data.error || "");
+        // ① 先判断请求是否成功
+        if (!res.ok) {
+          log.innerHTML += `<div class="ai" style="color:#c00">出错了：${data.detail || "未知错误"}</div>`;
+          log.scrollTop = log.scrollHeight;
+          return;   // ② 出错就不再往下渲染
+        }
+
+        // ③ 成功才渲染回答
+        const html = marked.parse(data.answer || "");
         log.innerHTML += `<div class="ai">AI：${html}</div>`;
       } catch (err) {
-        log.innerHTML += `<div class="ai">请求失败：${err.message}</div>`;
+        log.innerHTML += `<div class="ai" style="color:#c00">请求失败：${err.message}</div>`;
       }
 
       log.scrollTop = log.scrollHeight;
