@@ -3,3 +3,5 @@ __pycache__/
 secret.py
 chat.db
 app.log
+.pytest_cache/
+__pycache__/
