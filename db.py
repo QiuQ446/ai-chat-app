@@ -5,6 +5,8 @@ DB = "chat.db"
 
 def init_db():
     conn = sqlite3.connect(DB)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
     cur = conn.cursor()
     cur.execute("""
     CREATE TABLE IF NOT EXISTS messages (
